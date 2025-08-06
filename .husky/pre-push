@@ -1,14 +1,27 @@
-# Get the list of staged files
-STAGED_FILES=$(git diff --cached --name-only)
+# Get current branch
+BRANCH=$(git rev-parse --abbrev-ref HEAD)
 
-# Check if there are JS/TS files staged
-if echo "$STAGED_FILES" | grep -q -E '\.(js|jsx|ts|tsx)$'; then
-  echo "🔍 Staged JS/TS files detected. Running lint..."
-  echo "$STAGED_FILES" | grep -E '\.(js|jsx|ts|tsx)$' | xargs npx next lint --file || {
-      echo "❌ Lint failed. Please fix the errors before pushing."
-      exit 1
+# Get files that will be pushed (different from staged files)
+FILES_TO_PUSH=$(git diff --name-only origin/$BRANCH..$BRANCH 2>/dev/null || git diff --name-only HEAD~1..HEAD)
+
+# Check if there are JS/TS files in the push
+if echo "$FILES_TO_PUSH" | grep -q -E '\.(js|jsx|ts|tsx)$'; then
+  echo "🔍 JS/TS files detected in push. Running lint..."
+
+  # Run lint on the entire project since we're pushing
+  npm run lint || {
+    echo "❌ Lint failed. Please fix the errors before pushing."
+    exit 1
   }
+
   echo "✅ Lint passed!"
 else
-  echo "⏩ No staged JS/TS files detected. Skipping lint."
+  echo "⏩ No JS/TS files in push. Skipping lint."
 fi
+
+echo "🧪 Running tests..."
+npm test || {
+  echo "❌ Tests failed. Please fix before pushing."
+  exit 1
+}
+echo "✅ Tests passed!"

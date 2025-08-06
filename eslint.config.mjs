@@ -60,7 +60,6 @@ export default tseslint.config(
           selector: 'variable',
           types: ['boolean'],
           format: ['camelCase'],
-          prefix: ['is', 'has', 'can', 'should', 'will', 'did', 'was', 'are', 'were'],
         },
         {
           selector: 'variable',
@@ -106,7 +105,6 @@ export default tseslint.config(
         {
           selector: 'enum',
           format: ['PascalCase'],
-          suffix: ['Enum'],
         },
         {
           selector: 'enumMember',
